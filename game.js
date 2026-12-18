@@ -19,14 +19,15 @@
       volLabel: "LOW RISK",
       volColor: "#22f59b",
       patientSprite: "patient_cyst",
+      patientCrashSprite: "patient_cyst_crash",
       stepSfx: "cyst_step",
       crashSfx: "cyst_crash",
       fxOrigin: { x: 412, y: 455 },
       tools: [
-        { sprite: "surgeon_marker", name: "Surgical Marker & Swab", minFrac: 0 },
-        { sprite: "surgeon_scalpel", name: "Precision Scalpel & Forceps", minFrac: 0.22 },
-        { sprite: "surgeon_syringe", name: "Drainage Syringe & Dish", minFrac: 0.50 },
-        { sprite: "surgeon_laser", name: "Cyan Laser-Scalpel & Clamps", minFrac: 0.78 },
+        { sprite: "surgeon_marker", name: "Surgical Marker & Swab" },
+        { sprite: "surgeon_scalpel", name: "Precision Scalpel & Forceps" },
+        { sprite: "surgeon_suction", name: "Surgical Suction & Kidney Basin" },
+        { sprite: "surgeon_cautery", name: "Cautery Wand & Extraction Clamps" },
       ],
     },
     breast: {
@@ -36,15 +37,15 @@
       volColor: "#ffb020",
       patientSprite: "patient_female_breast",
       patientWinSprite: "patient_female_win",
-      patientCrashSprite: "patient_female_crash",
+      patientCrashSprite: "patient_female_breast_crash",
       stepSfx: "breast_step",
       crashSfx: "breast_crash",
       fxOrigin: { x: 458, y: 485 },
       tools: [
-        { sprite: "surgeon_marker", name: "Measuring Marker & Tape", minFrac: 0 },
-        { sprite: "surgeon_scalpel", name: "Scalpel & Retractors", minFrac: 0.24 },
-        { sprite: "surgeon_syringe", name: "Oversized Saline Syringe", minFrac: 0.52 },
-        { sprite: "surgeon_laser", name: "High-Tension Laser & Clamps", minFrac: 0.78 },
+        { sprite: "surgeon_calipers", name: "Surgical Measuring Calipers" },
+        { sprite: "surgeon_implant", name: "Silicone Implant on Surgical Tray" },
+        { sprite: "surgeon_retractor", name: "Saline IV Bag & Retractors" },
+        { sprite: "surgeon_scalpel", name: "Scalpel & Retractors" },
       ],
     },
     penis: {
@@ -53,14 +54,15 @@
       volLabel: "HIGH RISK",
       volColor: "#ff7a45",
       patientSprite: "patient_base",
+      patientCrashSprite: "patient_penis_crash",
       stepSfx: "penis_step",
       crashSfx: "penis_crash",
       fxOrigin: { x: 522, y: 578 },
       tools: [
-        { sprite: "surgeon_marker", name: "Surgical Marker & Measuring Tape", minFrac: 0 },
-        { sprite: "surgeon_scalpel", name: "Scalpel & Steel Forceps", minFrac: 0.25 },
-        { sprite: "surgeon_syringe", name: "Oversized Medical Syringe", minFrac: 0.50 },
-        { sprite: "surgeon_laser", name: "Surgical Clamps & Laser-Scalpel", minFrac: 0.76 },
+        { sprite: "surgeon_magnifier", name: "Oversized Magnifying Glass" },
+        { sprite: "surgeon_tweezers", name: "Micro-Tweezers & Vernier Ruler" },
+        { sprite: "surgeon_syringe", name: "Oversized Medical Syringe" },
+        { sprite: "surgeon_microscope", name: "Hand-Held Micro-Laser Scope" },
       ],
     },
     brain: {
@@ -69,14 +71,15 @@
       volLabel: "EXTREME RISK",
       volColor: "#ff2d46",
       patientSprite: "patient_brain",
+      patientCrashSprite: "patient_brain_crash",
       stepSfx: "brain_step",
       crashSfx: "brain_crash",
       fxOrigin: { x: 448, y: 345 },
       tools: [
-        { sprite: "surgeon_marker", name: "Cranial Loupes & Marker", minFrac: 0 },
-        { sprite: "surgeon_drill", name: "High-Speed Cranial Drill", minFrac: 0.20 },
-        { sprite: "surgeon_scalpel", name: "Micro-Scalpel & Forceps", minFrac: 0.52 },
-        { sprite: "surgeon_laser", name: "Neuro Laser-Scalpel", minFrac: 0.76 },
+        { sprite: "surgeon_bonesaw", name: "Electric Bone Saw" },
+        { sprite: "surgeon_drill", name: "Cranial Drill" },
+        { sprite: "surgeon_laser", name: "Laser-Scalpel" },
+        { sprite: "surgeon_defib", name: "Sparking Neural Electrodes" },
       ],
     },
   };
@@ -90,6 +93,16 @@
     surgeon_laser: "assets/img/surgeon_laser.webp",
     surgeon_stitch: "assets/img/surgeon_stitch.webp",
     surgeon_botched: "assets/img/surgeon_botched.webp",
+    surgeon_suction: "assets/img/surgeon_suction.webp",
+    surgeon_cautery: "assets/img/surgeon_cautery.webp",
+    surgeon_calipers: "assets/img/surgeon_calipers.webp",
+    surgeon_implant: "assets/img/surgeon_implant.webp",
+    surgeon_retractor: "assets/img/surgeon_retractor.webp",
+    surgeon_magnifier: "assets/img/surgeon_magnifier.webp",
+    surgeon_tweezers: "assets/img/surgeon_tweezers.webp",
+    surgeon_microscope: "assets/img/surgeon_microscope.webp",
+    surgeon_bonesaw: "assets/img/surgeon_bonesaw.webp",
+    surgeon_defib: "assets/img/surgeon_defib.webp",
     nurse_tape: "assets/img/nurse_tape.webp",
     nurse_shocked: "assets/img/nurse_shocked.webp",
     nurse_win: "assets/img/nurse_win.webp",
@@ -102,6 +115,10 @@
     patient_female_breast: "assets/img/patient_female_breast.webp",
     patient_female_win: "assets/img/patient_female_win.webp",
     patient_female_crash: "assets/img/patient_female_crash.webp",
+    patient_cyst_crash: "assets/img/patient_cyst_crash.webp",
+    patient_female_breast_crash: "assets/img/patient_female_breast_crash.webp",
+    patient_penis_crash: "assets/img/patient_penis_crash.webp",
+    patient_brain_crash: "assets/img/patient_brain_crash.webp",
   };
 
   const AUDIO_FILES = {
@@ -354,16 +371,19 @@
     return Math.floor(n).toLocaleString();
   }
 
+  // Tool index advances once per successful tap, so every tap shows the next
+  // surgery-specific tool. Before tap 1 (step 0) and during tap 1: tool 1.
+  // After tap 1 (step 1): tool 2, after tap 2: tool 3, tap 3+: tool 4.
+  // On a botch, state.step is still the last successful step, so the tool in
+  // use for the failed tap is tools[step]. Never swap in surgeon_botched
+  // (it holds a scalpel).
   function getCurrentTool() {
     const cfg = SURGERY_CONFIG[state.surgery];
     if (state.phase === "won") return { sprite: "surgeon_stitch", name: "Surgical Needle & Sutures" };
-    if (state.phase === "botched") return { sprite: "surgeon_botched", name: "Code Red — Botched!" };
-    const frac = state.step / Math.max(1, getMaxSteps());
-    let chosen = cfg.tools[0];
-    for (const t of cfg.tools) {
-      if (frac >= t.minFrac) chosen = t;
-    }
-    return chosen;
+    const idx = Math.max(0, Math.min(cfg.tools.length - 1, state.step));
+    const tool = cfg.tools[idx];
+    if (state.phase === "botched") return { sprite: tool.sprite, name: "Code Red — Botched!" };
+    return tool;
   }
 
   // ------------------------------------------------------------------------
