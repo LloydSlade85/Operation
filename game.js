@@ -914,9 +914,6 @@
     document.getElementById("balance-value").textContent = formatPK(state.balance);
     document.getElementById("btn-refill").classList.toggle("hidden", state.balance >= 500 || state.phase === "active");
 
-    const usdt = (state.bet / 1000) * 5;
-    document.getElementById("bet-usdt-hint").textContent = usdt.toFixed(2) + " USDT";
-
     for (const k of Object.keys(SURGERY_CONFIG)) {
       const sRows = mathData.surgeries[k].rtp[state.rtp];
       const maxM = sRows[sRows.length - 1].mult_paid;

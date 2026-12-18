@@ -11,4 +11,4 @@ Playable 60fps HTML5 layered surgical step-crash arcade game for **Pain.bet Arca
   - **Brain Surgery** (Extreme — 12 steps, max 100,000× capped)
 - **Step-by-Step Tool Escalation:** Surgeon upgrades tools cleanly per tier (Marker → Scalpel / Cranial Drill → Syringe → Laser-Scalpel, plus Sutures on **Stitch Up** and Code Red on **Botched**).
 - **Verified Math & Provably Fair:** Exact hypergeometric step-crash tables with live **99% / 97% RTP** switcher and built-in HMAC-SHA256 Fisher-Yates seed/nonce verifier.
-- **PK (PainKillers) Economy:** 10,000 PK demo balance (1,000 PK = 5 USDT), quick stake presets, and optional Auto-Stitch target multiplier.
+- **PK (PainKillers) Economy:** 10,000 PK demo balance, quick stake presets, and optional Auto-Stitch target multiplier.
