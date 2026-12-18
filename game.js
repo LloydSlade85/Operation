@@ -34,7 +34,9 @@
       shortName: "BREAST ENLARGEMENT",
       volLabel: "MEDIUM RISK",
       volColor: "#ffb020",
-      patientSprite: "patient_breast",
+      patientSprite: "patient_female_breast",
+      patientWinSprite: "patient_female_win",
+      patientCrashSprite: "patient_female_crash",
       stepSfx: "breast_step",
       crashSfx: "breast_crash",
       fxOrigin: { x: 458, y: 485 },
@@ -97,6 +99,9 @@
     patient_brain: "assets/img/patient_brain.webp",
     patient_win: "assets/img/patient_win.webp",
     patient_crash: "assets/img/patient_crash.webp",
+    patient_female_breast: "assets/img/patient_female_breast.webp",
+    patient_female_win: "assets/img/patient_female_win.webp",
+    patient_female_crash: "assets/img/patient_female_crash.webp",
   };
 
   const AUDIO_FILES = {
@@ -703,8 +708,8 @@
     // 3. PATIENT LAYER
     const cfg = SURGERY_CONFIG[state.surgery];
     let patientKey = cfg.patientSprite;
-    if (state.phase === "won") patientKey = "patient_win";
-    else if (state.phase === "botched") patientKey = "patient_crash";
+    if (state.phase === "won") patientKey = cfg.patientWinSprite || "patient_win";
+    else if (state.phase === "botched") patientKey = cfg.patientCrashSprite || "patient_crash";
     const pImg = images[patientKey];
 
     if (pImg) {
