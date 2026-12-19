@@ -1213,11 +1213,15 @@
       multSubEl.textContent = "READY TO OPERATE";
     } else if (state.phase === "active" || state.phase === "resolving") {
       if (phone) {
-        multValEl.textContent = formatMult(state.currentMult) + " · +" + formatPK(Math.max(0, liveProfit)) + " PK · STEP " + state.step + "/" + maxSteps;
+        multValEl.textContent = state.step <= 0
+          ? formatMult(state.currentMult) + " · STEP " + state.step + "/" + maxSteps
+          : formatMult(state.currentMult) + " · +" + formatPK(Math.max(0, liveProfit)) + " PK · STEP " + state.step + "/" + maxSteps;
         multSubEl.textContent = "";
       } else {
         multValEl.textContent = formatMult(state.currentMult);
-        multSubEl.textContent = "STEP " + state.step + " OF " + maxSteps;
+        multSubEl.textContent = state.step <= 0
+          ? "STEP " + state.step + "/" + maxSteps
+          : "STEP " + state.step + " OF " + maxSteps;
       }
     } else if (state.phase === "won") {
       multValEl.textContent = formatMult(state.currentMult);
@@ -1263,7 +1267,7 @@
       btnOperate.classList.remove("hidden");
       btnStitch.classList.remove("hidden");
       btnOperate.disabled = state.phase === "resolving" || !nextRow;
-      btnStitch.disabled = state.phase === "resolving" || state.step === 0;
+      btnStitch.disabled = state.phase === "resolving" || state.step <= 0;
 
       const payout = Math.floor(state.bet * state.currentMult);
       const profitNow = state.step > 0 ? payout - state.bet : 0;
@@ -1361,8 +1365,6 @@
     syncMusicState();
     updateFairnessUI();
     updateUI();
-
-    await operateStep();
   }
 
   async function operateStep() {
@@ -1437,7 +1439,7 @@
   }
 
   function stitchUp(reasonLabel = "STITCHED UP") {
-    if (state.phase !== "active" || state.step === 0) return;
+    if (state.phase !== "active" || state.step <= 0) return;
     const payout = Math.floor(state.bet * state.currentMult);
     state.balance += payout;
     state.phase = "won";
