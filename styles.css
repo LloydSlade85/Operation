@@ -1066,27 +1066,27 @@ html, body {
   .workspace {
     flex: 1 1 auto;
     min-height: 0;
+    min-width: 0;
+    width: 100%;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 4px;
     overflow: hidden;
     grid-template-columns: none;
   }
   .stage-column { display: contents; }
 
-  /* Theatre: ~40% betting, ~46% playing. Full scene, faces uncropped. */
+  /* Theatre fills every pixel the tight controls card does not use. */
   .theatre-wrap {
     order: 1;
-    flex: 0 0 40dvh;
-    height: 40dvh;
+    flex: 1 1 auto;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
     min-height: 0;
     aspect-ratio: auto;
     border-radius: 10px;
-  }
-  body[data-phase="active"] .theatre-wrap,
-  body[data-phase="resolving"] .theatre-wrap {
-    flex-basis: 46dvh;
-    height: 46dvh;
   }
   #theatre-canvas {
     width: 100%;
@@ -1207,17 +1207,22 @@ html, body {
     transform: none;
   }
 
-  /* Thumb zone pinned to the bottom of the remaining space */
+  /* Tight full-width thumb card. Height is its content, never a stretched empty box. */
   .control-panel {
     order: 3;
-    flex: 1 1 auto;
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 0;
+    height: auto;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 4px;
-    padding: 4px 6px 2px;
+    padding: 6px 6px 4px;
     border-radius: 12px;
   }
   .panel-stats, .auto-inline { display: none !important; }
