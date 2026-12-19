@@ -22,7 +22,7 @@
       patientCrashSprite: "patient_cyst_crash",
       stepSfx: "cyst_step",
       crashSfx: "cyst_crash",
-      fxOrigin: { x: 412, y: 455 },
+      fxOrigin: { x: 1093, y: 460 },
       tools: [
         { sprite: "surgeon_marker", name: "Surgical Marker & Swab" },
         { sprite: "surgeon_scalpel", name: "Precision Scalpel & Forceps" },
@@ -40,7 +40,7 @@
       patientCrashSprite: "patient_female_breast_crash",
       stepSfx: "breast_step",
       crashSfx: "breast_crash",
-      fxOrigin: { x: 458, y: 485 },
+      fxOrigin: { x: 1047, y: 490 },
       tools: [
         { sprite: "surgeon_calipers", name: "Surgical Measuring Calipers" },
         { sprite: "surgeon_implant", name: "Silicone Implant on Surgical Tray" },
@@ -57,7 +57,7 @@
       patientCrashSprite: "patient_penis_crash",
       stepSfx: "penis_step",
       crashSfx: "penis_crash",
-      fxOrigin: { x: 522, y: 578 },
+      fxOrigin: { x: 983, y: 583 },
       tools: [
         { sprite: "surgeon_magnifier", name: "Oversized Magnifying Glass" },
         { sprite: "surgeon_tweezers", name: "Micro-Tweezers & Vernier Ruler" },
@@ -74,7 +74,7 @@
       patientCrashSprite: "patient_brain_crash",
       stepSfx: "brain_step",
       crashSfx: "brain_crash",
-      fxOrigin: { x: 448, y: 345 },
+      fxOrigin: { x: 1057, y: 350 },
       tools: [
         { sprite: "surgeon_bonesaw", name: "Electric Bone Saw" },
         { sprite: "surgeon_drill", name: "Cranial Drill" },
@@ -85,7 +85,7 @@
   };
 
   const IMAGE_FILES = {
-    bg: "assets/img/bg_theatre_closeup.webp",
+    bg: "assets/img/bg_theatre_closeup_flip.webp",
     surgeon_marker: "assets/img/surgeon_marker.webp",
     surgeon_scalpel: "assets/img/surgeon_scalpel.webp",
     surgeon_syringe: "assets/img/surgeon_syringe.webp",
@@ -561,7 +561,8 @@
   }
 
   function drawEcgMonitor() {
-    const sx = 577, sy = 307, sw = 132, sh = 86;
+    // Bed plate is mirrored, so the monitor screen sits on the right (1600 - 577 - 132 = 891).
+    const sx = 891, sy = 307, sw = 132, sh = 86;
 
     ctx.save();
     ctx.beginPath();
@@ -613,7 +614,7 @@
     ctx.shadowBlur = 0;
     ctx.font = "bold 11px monospace";
     ctx.fillStyle = traceColor;
-    const bpmText = state.phase === "botched" ? "FLATLINE" : Math.round(anim.ecgBpm) + " BPM";
+    const bpmText = state.phase === "botched" ? "0 BPM" : Math.round(anim.ecgBpm) + " BPM";
     ctx.fillText(bpmText, sx + 6, sy + 14);
 
     ctx.restore();
@@ -686,45 +687,79 @@
     ctx.restore();
   }
 
-  function renderFrame() {
-    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-    if (!assetsReady) {
-      ctx.fillStyle = "#06090e";
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-      ctx.fillStyle = "#00e5ff";
-      ctx.font = "bold 24px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("PREPARING OPERATING THEATRE...", CANVAS_W / 2, CANVAS_H / 2);
-      ctx.textAlign = "left";
-      return;
-    }
 
-    const maxSteps = mathData ? getMaxSteps() : 20;
-    const riskFrac = (state.phase === "active" || state.phase === "resolving")
-      ? Math.min(1, state.step / Math.max(1, maxSteps * 0.7))
-      : 0;
-
+  // ---- Mobile portrait scene (phones <= 760px wide) ----
+  // The 16:9 theatre is recomposed into a tall 4:5 frame: background + patient
+  // stay aligned on the bed in the upper part, Nurse and Surgeon stand in the
+  // foreground below, so the scene fills much more of the phone screen.
+  const PORTRAIT_W = 1000, PORTRAIT_H = 1160;
+  const PT = { s: 1.05, ox: 0, oy: 0 };
+  let blurBg = null;
+  function isPortraitScene() { return window.innerWidth <= 760; }
+  // Round 7: the phone scene fills the space left between header and controls,
+  // so the canvas height follows the box shape (width stays 1000).
+  function portraitHeight() {
+    const wrap = canvas.parentElement;
+    const cw = wrap ? wrap.clientWidth : 0, ch = wrap ? wrap.clientHeight : 0;
+    if (!cw || !ch) return PORTRAIT_H;
+    return Math.max(700, Math.min(1900, Math.round(PORTRAIT_W * ch / cw)));
+  }
+  function syncCanvasSize() {
+    const w = 1600;
+    const h = 904;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; blurBg = null; }
+  }
+  function getBlurBg() {
+    if (blurBg || !images.bg) return blurBg;
+    const c = document.createElement("canvas");
+    c.width = PORTRAIT_W; c.height = canvas.height;
+    const b = c.getContext("2d");
+    const bs = (canvas.height / 904) * 1.2;
+    const bw = 1600 * bs, bh = 904 * bs;
+    try { b.filter = "blur(26px)"; } catch (e) {}
+    b.drawImage(images.bg, PORTRAIT_W / 2 - bw / 2, canvas.height / 2 - bh / 2, bw, bh);
+    b.filter = "none";
+    b.fillStyle = "rgba(4, 7, 11, 0.38)";
+    b.fillRect(0, 0, PORTRAIT_W, canvas.height);
+    blurBg = c;
+    return blurBg;
+  }
+  function drawPortraitBackdrop() {
+    const bb = getBlurBg();
+    if (bb) ctx.drawImage(bb, 0, 0);
+    else { ctx.fillStyle = "#04070b"; ctx.fillRect(0, 0, PORTRAIT_W, canvas.height); }
+    const s = PT.s;
+    ctx.drawImage(images.bg, PT.ox, PT.oy, 1600 * s, 904 * s);
+    // soft fade at the bottom edge of the sharp plate
+    const edge = PT.oy + 904 * s;
+    const fade = ctx.createLinearGradient(0, edge - 140, 0, edge + 10);
+    fade.addColorStop(0, "rgba(4, 7, 11, 0)");
+    fade.addColorStop(1, "rgba(4, 7, 11, 0.55)");
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, edge - 140, PORTRAIT_W, 150);
+  }
+  function drawPortraitScene() {
+    const s = PT.s;
     ctx.save();
-    if (anim.shakeAmp > 0.2) {
-      const sx = (Math.random() - 0.5) * anim.shakeAmp;
-      const sy = (Math.random() - 0.5) * anim.shakeAmp;
-      ctx.translate(sx, sy);
-    }
-
-    // 1. BACKGROUND PLATE
-    ctx.drawImage(images.bg, 0, 0, CANVAS_W, CANVAS_H);
-
-    // Subtle overhead surgical lamp pulse
+    ctx.translate(PT.ox, PT.oy);
+    ctx.scale(s, s);
     const lampAlpha = 0.04 + Math.sin(anim.t * 2.2) * 0.02;
     const lampGrad = ctx.createRadialGradient(480, 110, 40, 480, 320, 560);
     lampGrad.addColorStop(0, "rgba(180, 250, 255, " + lampAlpha + ")");
     lampGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = lampGrad;
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-    // 2. LIVE 60FPS ECG MONITOR
+    ctx.fillRect(0, 0, 1600, 904);
     drawEcgMonitor();
-
+    drawPatientAndFx();
+    drawParticlesDesktop();
+    ctx.restore();
+    drawStaffPortrait();
+  }
+  function drawPatientAndFx() {
+    const maxSteps = mathData ? getMaxSteps() : 20;
+    const riskFrac = (state.phase === "active" || state.phase === "resolving")
+      ? Math.min(1, state.step / Math.max(1, maxSteps * 0.7))
+      : 0;
     // 3. PATIENT LAYER
     const cfg = SURGERY_CONFIG[state.surgery];
     let patientKey = cfg.patientSprite;
@@ -736,8 +771,8 @@
       const isAltScale = patientKey === "patient_win" || patientKey === "patient_crash";
       const pw = isAltScale ? 625 : 735;
       const ph = isAltScale ? 468 : 550;
-      const basePx = isAltScale ? 215 : 165;
-      const basePy = isAltScale ? 295 : 255;
+      const basePx = isAltScale ? 310 : 260;
+      const basePy = isAltScale ? 298 : 260;
 
       const breathY = Math.sin(anim.t * (2.6 + riskFrac * 3.5)) * (2.5 + riskFrac * 1.5);
       const shiverX = (state.phase === "active" || state.phase === "resolving")
@@ -756,63 +791,40 @@
       }
 
       ctx.save();
-      const cx = basePx + pw / 2 + shiverX;
+      // Mirrored: the patient's head is on the right, feet on the left (matches the flipped bed).
+      const cx = 1600 - (basePx + pw / 2) + shiverX;
       const cy = basePy + ph / 2 + breathY;
       ctx.translate(cx, cy);
-      ctx.scale(scaleX, scaleY);
+      ctx.scale(-scaleX, scaleY);
       ctx.drawImage(pImg, -pw / 2, -ph / 2, pw, ph);
       ctx.restore();
 
       // Cyst glowing pulse aura on shoulder
       if (state.surgery === "cyst" && (state.phase === "active" || state.phase === "resolving")) {
         const glowR = 26 + riskFrac * 24 + Math.sin(anim.t * (5 + riskFrac * 8)) * 5;
-        const g = ctx.createRadialGradient(412 + shiverX, 455 + breathY, 4, 412 + shiverX, 455 + breathY, glowR);
+        const g = ctx.createRadialGradient(1093 + shiverX, 460 + breathY, 4, 1093 + shiverX, 460 + breathY, glowR);
         g.addColorStop(0, "rgba(180, 255, 60, " + (0.28 + riskFrac * 0.35) + ")");
         g.addColorStop(1, "rgba(57, 255, 20, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(412 + shiverX, 455 + breathY, glowR, 0, Math.PI * 2);
+        ctx.arc(1093 + shiverX, 460 + breathY, glowR, 0, Math.PI * 2);
         ctx.fill();
       }
 
       // Minimal dynamic pixel-mosaic for Penis Enlargement (tight over groin/lap only)
       if (state.surgery === "penis" && patientKey === "patient_base") {
-        drawMinimalPixelMosaic(522 + shiverX, 578 + breathY, riskFrac);
+        drawMinimalPixelMosaic(983 + shiverX, 583 + breathY, riskFrac);
       }
 
       // Electric cyan arcs on Brain Surgery (around his HEAD)
       if (state.surgery === "brain" && (state.phase === "active" || state.phase === "resolving" || state.phase === "botched")) {
-        drawBrainLightning(448 + shiverX, 345 + breathY, state.phase === "botched" ? 1.2 : 0.25 + riskFrac * 0.85);
+        drawBrainLightning(1057 + shiverX, 350 + breathY, state.phase === "botched" ? 1.2 : 0.25 + riskFrac * 0.85);
       }
     }
 
-    // 4. NURSE LAYER
-    let nurseKey = "nurse_tape";
-    if (state.phase === "won") nurseKey = "nurse_win";
-    else if (state.phase === "botched") nurseKey = "nurse_shocked";
-    const nImg = images[nurseKey];
-    if (nImg) {
-      const nw = 505, nh = 675;
-      const nx = 762 + Math.sin(anim.t * 1.7) * 3.5;
-      const ny = 248 + Math.cos(anim.t * 2.1) * 3.0 - Math.sin(anim.nursePop * Math.PI) * 18;
-      ctx.drawImage(nImg, nx, ny, nw, nh);
-    }
+  }
 
-    // 5. SURGEON FOREGROUND LAYER
-    const tool = getCurrentTool();
-    const sImg = images[tool.sprite];
-    if (sImg) {
-      const sw = 585, sh = 782;
-      const lungeEase = Math.sin(anim.surgeonLunge * Math.PI);
-      const sx = 1042 - lungeEase * 68 + Math.sin(anim.t * 1.9 + 1.1) * 3;
-      const sy = 142 + Math.sin(anim.t * 2.4) * 4.5 - lungeEase * 12;
-      ctx.save();
-      ctx.translate(sx + sw * 0.5, sy + sh * 0.75);
-      ctx.rotate(-lungeEase * 0.065);
-      ctx.drawImage(sImg, -sw * 0.5, -sh * 0.75, sw, sh);
-      ctx.restore();
-    }
-
+  function drawParticlesDesktop() {
     // 6. PARTICLES LAYER
     for (const p of anim.particles) {
       ctx.save();
@@ -828,27 +840,202 @@
       ctx.restore();
     }
 
+  }
+
+  function drawStaffPortrait() {
+    const PH = canvas.height;
+    let nurseKey = "nurse_tape";
+    if (state.phase === "won") nurseKey = "nurse_win";
+    else if (state.phase === "botched") nurseKey = "nurse_shocked";
+    const nImg = images[nurseKey];
+    if (nImg) {
+      const ns = 0.85;
+      const nw = 505 * ns, nh = 675 * ns;
+      // Left edge of the visible art (the tape) differs per sprite; keep it 24px inside the frame.
+      const leftFrac = { nurse_tape: 16 / 720, nurse_win: 6 / 720, nurse_shocked: 73 / 720 }[nurseKey] || 0;
+      const nx = 24 - leftFrac * nw + Math.sin(anim.t * 1.7) * 3.0;
+      const ny = PH - nh + 30 + Math.cos(anim.t * 2.1) * 3.0 - Math.sin(anim.nursePop * Math.PI) * 18;
+      ctx.drawImage(nImg, nx, ny, nw, nh);
+    }
+    const tool = getCurrentTool();
+    const sImg = images[tool.sprite];
+    if (sImg) {
+      // Smaller and lower than before so the patient's legs and feet stay visible above him.
+      // Round 5 (18 Dec): smaller and set lower so the headlamp sits below the patient's shoes.
+      const ss = 0.58;
+      const sw = 585 * ss, sh = 782 * ss;
+      const lungeEase = Math.sin(anim.surgeonLunge * Math.PI);
+      const rightFrac = 704 / 720;
+      const sx = 990 - rightFrac * sw - lungeEase * 30 + Math.sin(anim.t * 1.9 + 1.1) * 3;
+      const top = PH - sh + 30 + Math.sin(anim.t * 2.4) * 4.5 - lungeEase * 8;
+      ctx.save();
+      ctx.translate(sx + sw * 0.5, top + sh * 0.75);
+      ctx.rotate(-lungeEase * 0.065);
+      ctx.drawImage(sImg, -sw * 0.5, -sh * 0.75, sw, sh);
+      ctx.restore();
+    }
+  }
+
+  // Nurse stands in the foreground on the RIGHT of the bed, facing LEFT toward the patient.
+  // Not flipped: in her original orientation she looks toward the left.
+  const NURSE_R = { x: 1090, y: 190, w: 520, h: 695 };
+  function drawNurseRight() {
+    let nurseKey = "nurse_tape";
+    if (state.phase === "won") nurseKey = "nurse_win";
+    else if (state.phase === "botched") nurseKey = "nurse_shocked";
+    const nImg = images[nurseKey];
+    if (!nImg) return;
+    const nw = NURSE_R.w, nh = NURSE_R.h;
+    const nx = NURSE_R.x + Math.sin(anim.t * 1.7) * 3.0;
+    const ny = NURSE_R.y + Math.cos(anim.t * 2.1) * 3.0 - Math.sin(anim.nursePop * Math.PI) * 16;
+    ctx.drawImage(nImg, nx, ny, nw, nh);
+  }
+
+  function drawDesktopScene() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!assetsReady) {
+      ctx.fillStyle = "#06090e";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#00e5ff";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("PREPARING OPERATING THEATRE...", canvas.width / 2, canvas.height / 2);
+      ctx.textAlign = "left";
+      return;
+    }
+
+    const maxSteps = mathData ? getMaxSteps() : 20;
+    const riskFrac = (state.phase === "active" || state.phase === "resolving")
+      ? Math.min(1, state.step / Math.max(1, maxSteps * 0.7))
+      : 0;
+
+    ctx.save();
+    if (anim.shakeAmp > 0.2) {
+      const sx = (Math.random() - 0.5) * anim.shakeAmp;
+      const sy = (Math.random() - 0.5) * anim.shakeAmp;
+      ctx.translate(sx, sy);
+    }
+
+    // 1. BACKGROUND PLATE
+    ctx.drawImage(images.bg, 0, 0, canvas.width, canvas.height);
+
+    // Subtle overhead surgical lamp pulse
+    const lampAlpha = 0.04 + Math.sin(anim.t * 2.2) * 0.02;
+    const lampGrad = ctx.createRadialGradient(480, 110, 40, 480, 320, 560);
+    lampGrad.addColorStop(0, "rgba(180, 250, 255, " + lampAlpha + ")");
+    lampGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = lampGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 2. LIVE 60FPS ECG MONITOR
+    drawEcgMonitor();
+
+    // 3. NURSE with the measuring tape stands just behind the patient on the right, so the
+    // tape passes behind the patient instead of lying across his body.
+    const nurseBehindPatient = state.phase !== "won" && state.phase !== "botched";
+    if (nurseBehindPatient) drawNurseRight();
+
+    // 4. PATIENT LAYER (mirrored: head right, feet left)
+    drawPatientAndFx();
+
+    // 5. NURSE FOREGROUND LAYER on win / botched: right side of the bed, facing the patient.
+    if (!nurseBehindPatient) drawNurseRight();
+
+    // 5. SURGEON FOREGROUND LAYER
+    const tool = getCurrentTool();
+    const sImg = images[tool.sprite];
+    if (sImg) {
+      // SURGEON on the LEFT, mirrored so he faces RIGHT toward the patient;
+      // the lunge moves him RIGHT (+x) toward the patient.
+      const sw = 585, sh = 782;
+      const lungeEase = Math.sin(anim.surgeonLunge * Math.PI);
+      const sx = 3 + lungeEase * 68 + Math.sin(anim.t * 1.9 + 1.1) * 3;
+      const sy = 142 + Math.sin(anim.t * 2.4) * 4.5 - lungeEase * 12;
+      ctx.save();
+      ctx.translate(sx + sw * 0.5, sy + sh * 0.75);
+      ctx.rotate(lungeEase * 0.065);
+      ctx.scale(-1, 1);
+      ctx.drawImage(sImg, -sw * 0.5, -sh * 0.75, sw, sh);
+      ctx.restore();
+    }
+
+    drawParticlesDesktop();
+
     // 7. RISK / ALARM VIGNETTE & FLASH
     if (riskFrac > 0.35 || state.phase === "botched") {
       const alarmAlpha = state.phase === "botched"
         ? 0.32 + Math.sin(anim.t * 10) * 0.12
         : (riskFrac - 0.35) * 0.35 * (0.7 + Math.sin(anim.t * (4 + riskFrac * 8)) * 0.3);
-      const vig = ctx.createRadialGradient(CANVAS_W / 2, CANVAS_H / 2, CANVAS_W * 0.25, CANVAS_W / 2, CANVAS_H / 2, CANVAS_W * 0.62);
+      const vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.25, canvas.width / 2, canvas.height / 2, canvas.width * 0.62);
       vig.addColorStop(0, "rgba(255, 45, 70, 0)");
       vig.addColorStop(1, "rgba(255, 45, 70, " + Math.max(0, alarmAlpha) + ")");
       ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
     if (anim.flashAlpha > 0.01 && anim.flashColor) {
       ctx.fillStyle = anim.flashColor;
       ctx.globalAlpha = anim.flashAlpha;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.globalAlpha = 1;
     }
 
     ctx.restore();
   }
+
+  function renderFrame() {
+    syncCanvasSize();
+    // Phone uses the same single-scene composition as desktop, so the Nurse and
+    // Surgeon stay beside the patient instead of sitting in a separate strip below.
+    drawDesktopScene(); return;
+    if (!isPortraitScene() || !assetsReady) { drawDesktopScene(); return; }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const maxSteps = mathData ? getMaxSteps() : 20;
+    const riskFrac = (state.phase === "active" || state.phase === "resolving")
+      ? Math.min(1, state.step / Math.max(1, maxSteps * 0.7))
+      : 0;
+    ctx.save();
+    if (anim.shakeAmp > 0.2) {
+      ctx.translate((Math.random() - 0.5) * anim.shakeAmp, (Math.random() - 0.5) * anim.shakeAmp);
+    }
+    drawPortraitBackdrop();
+    drawPortraitScene();
+    if (riskFrac > 0.35 || state.phase === "botched") {
+      const alarmAlpha = state.phase === "botched"
+        ? 0.32 + Math.sin(anim.t * 10) * 0.12
+        : (riskFrac - 0.35) * 0.35 * (0.7 + Math.sin(anim.t * (4 + riskFrac * 8)) * 0.3);
+      const W = canvas.width, H = canvas.height;
+      const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.3, W / 2, H / 2, H * 0.62);
+      vig.addColorStop(0, "rgba(255, 45, 70, 0)");
+      vig.addColorStop(1, "rgba(255, 45, 70, " + Math.max(0, alarmAlpha) + ")");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (anim.flashAlpha > 0.01 && anim.flashColor) {
+      ctx.fillStyle = anim.flashColor;
+      ctx.globalAlpha = anim.flashAlpha;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // Round 7: phone step ladder opens as a sheet from the STEP cell.
+  (function setupLadderSheet() {
+    const cell = document.getElementById("stat-step");
+    const toggleCell = cell ? cell.closest(".stat-cell") : null;
+    const closeBtn = document.getElementById("ladder-close");
+    if (!toggleCell) return;
+    toggleCell.classList.add("stat-toggle");
+    toggleCell.setAttribute("role", "button");
+    toggleCell.setAttribute("title", "Show step ladder");
+    const setOpen = (open) => {
+      document.body.classList.toggle("ladder-open", open);
+      if (open) { try { renderLadder(); } catch (e) {} }
+    };
+    toggleCell.addEventListener("click", () => setOpen(!document.body.classList.contains("ladder-open")));
+    if (closeBtn) closeBtn.addEventListener("click", () => setOpen(false));
+  })();
 
   let lastTs = performance.now();
   function loop(ts) {
@@ -883,7 +1070,23 @@
       track.appendChild(el);
     }
     const activeEl = track.querySelector(".current") || track.querySelector(".passed:last-of-type");
-    if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    // Idle / fresh selection: no step passed yet, so start the strip at Step 1.
+    if (!activeEl && window.innerWidth <= 760) track.scrollTo({ left: 0, behavior: "auto" });
+    // Scroll only the ladder strip horizontally (never the page itself).
+    if (activeEl && track.scrollWidth > track.clientWidth) {
+      let left = activeEl.offsetLeft - track.offsetLeft - (track.clientWidth - activeEl.clientWidth) / 2;
+      if (window.innerWidth <= 760) {
+        // Phones: snap the scroll to whole cards so no card is cut at either edge.
+        const first = track.querySelector(".ladder-step");
+        const pitch = activeEl.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
+        const perView = Math.max(1, Math.round((track.clientWidth + 5) / pitch));
+        const idx = Array.prototype.indexOf.call(track.children, activeEl);
+        const startIdx = Math.max(0, idx - Math.floor((perView - 1) / 2));
+        left = startIdx * pitch;
+        if (first) left = startIdx * pitch;
+      }
+      track.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    }
   }
 
   function renderHistory() {
@@ -901,7 +1104,34 @@
         : item.tag + " BOTCHED";
       wrap.appendChild(span);
     }
+    fitHistoryPills();
   }
+
+  // Phones: keep Recent Ops on one row and hide any entry that would not fully fit,
+  // so no entry is cut at the right edge or pushed below the screen.
+  function fitHistoryPills() {
+    const wrap = document.getElementById("history-pills");
+    if (!wrap) return;
+    const pills = Array.prototype.slice.call(wrap.querySelectorAll(".hist-pill"));
+    pills.forEach((p) => { p.style.display = ""; });
+    if (window.innerWidth > 760) return;
+    const right = wrap.getBoundingClientRect().right;
+    let full = false;
+    for (const p of pills) {
+      if (full || p.getBoundingClientRect().right > right + 0.5) { full = true; p.style.display = "none"; }
+    }
+  }
+  window.addEventListener("resize", fitHistoryPills);
+
+  // Phones: expose the status bar height so the result banner starts right below it.
+  function syncHudHeight() {
+    const hud = document.querySelector(".theatre-wrap > .stage-hud-tl");
+    const wrap = document.querySelector(".theatre-wrap");
+    if (hud && wrap) wrap.style.setProperty("--hud-h", hud.getBoundingClientRect().height + "px");
+  }
+  window.addEventListener("resize", syncHudHeight);
+  window.addEventListener("load", syncHudHeight);
+  setTimeout(syncHudHeight, 0);
 
   function updateUI() {
     if (!mathData) return;
@@ -945,8 +1175,8 @@
       multValEl.textContent = formatMult(state.currentMult);
       multSubEl.textContent = "STITCHED UP CLEAN!";
     } else if (state.phase === "botched") {
-      multValEl.textContent = "FLATLINE";
-      multSubEl.textContent = "BOTCHED AT STEP " + (state.step + 1);
+      multValEl.textContent = "0.00×";
+      multSubEl.textContent = "STEP " + (state.step + 1) + " FAILED";
     }
 
     document.getElementById("ladder-meta").textContent = nextRow
@@ -1012,8 +1242,10 @@
 
   function showResultBanner(won, payout, metaText) {
     const banner = document.getElementById("result-banner");
+    const multWrap = document.getElementById("stage-mult-wrap");
     banner.classList.remove("hidden", "botched");
     if (!won) banner.classList.add("botched");
+    if (multWrap) multWrap.classList.add("hidden");
     document.getElementById("result-title").textContent = won ? "STITCHED UP!" : "BOTCHED · FLATLINE";
     document.getElementById("result-payout").textContent = won ? "+" + formatPK(payout) + " PK" : "-" + formatPK(state.bet) + " PK";
     document.getElementById("result-meta").textContent = metaText;
@@ -1021,6 +1253,8 @@
 
   function hideResultBanner() {
     document.getElementById("result-banner").classList.add("hidden");
+    const multWrap = document.getElementById("stage-mult-wrap");
+    if (multWrap) multWrap.classList.remove("hidden");
   }
 
   // ------------------------------------------------------------------------
