@@ -16,7 +16,9 @@
     cyst: {
       key: "cyst",
       shortName: "CYST REMOVAL",
+      name: "Cyst Removal",
       volLabel: "LOW RISK",
+      volShort: "LOW",
       volColor: "#22f59b",
       patientSprite: "patient_cyst",
       patientCrashSprite: "patient_cyst_crash",
@@ -33,7 +35,9 @@
     breast: {
       key: "breast",
       shortName: "BREAST ENLARGEMENT",
+      name: "Breast Enlargement",
       volLabel: "MEDIUM RISK",
+      volShort: "MED",
       volColor: "#ffb020",
       patientSprite: "patient_female_breast",
       patientWinSprite: "patient_female_win",
@@ -51,7 +55,9 @@
     penis: {
       key: "penis",
       shortName: "PENIS ENLARGEMENT",
+      name: "Penis Enlargement",
       volLabel: "HIGH RISK",
+      volShort: "HIGH",
       volColor: "#ff7a45",
       patientSprite: "patient_base",
       patientCrashSprite: "patient_penis_crash",
@@ -68,7 +74,9 @@
     brain: {
       key: "brain",
       shortName: "BRAIN SURGERY",
+      name: "Brain Surgery",
       volLabel: "EXTREME RISK",
+      volShort: "MAX",
       volColor: "#ff2d46",
       patientSprite: "patient_brain",
       patientCrashSprite: "patient_brain_crash",
@@ -105,15 +113,15 @@
     surgeon_defib: "assets/img/surgeon_defib.webp",
     nurse_tape: "assets/img/nurse_tape.webp",
     nurse_shocked: "assets/img/nurse_shocked.webp",
-    nurse_win: "assets/img/nurse_win.webp",
+    nurse_win: "assets/img/nurse_win.webp?v=20261219c",
     patient_base: "assets/img/patient_base.webp",
     patient_cyst: "assets/img/patient_cyst.webp",
     patient_breast: "assets/img/patient_breast.webp",
     patient_brain: "assets/img/patient_brain.webp",
-    patient_win: "assets/img/patient_win.webp",
+    patient_win: "assets/img/patient_win.webp?v=20261219c",
     patient_crash: "assets/img/patient_crash.webp",
     patient_female_breast: "assets/img/patient_female_breast.webp",
-    patient_female_win: "assets/img/patient_female_win.webp",
+    patient_female_win: "assets/img/patient_female_win.webp?v=20261219c",
     patient_female_crash: "assets/img/patient_female_crash.webp",
     patient_cyst_crash: "assets/img/patient_cyst_crash.webp",
     patient_female_breast_crash: "assets/img/patient_female_breast_crash.webp",
@@ -369,6 +377,19 @@
   }
   function formatPK(n) {
     return Math.floor(n).toLocaleString();
+  }
+  function formatMultShort(m) {
+    if (m >= 1000) {
+      const k = m / 1000;
+      const txt = k >= 100
+        ? String(Math.round(k))
+        : (Math.round(k * 10) / 10).toFixed(1).replace(/\.0$/, "");
+      return txt + "K×";
+    }
+    return (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, "") + "×";
+  }
+  function isPhone() {
+    return window.innerWidth <= 768;
   }
 
   // Tool index advances once per successful tap, so every tap shows the next
@@ -772,7 +793,10 @@
       const pw = isAltScale ? 625 : 735;
       const ph = isAltScale ? 468 : 550;
       const basePx = isAltScale ? 310 : 260;
-      const basePy = isAltScale ? 298 : 260;
+      // Win sprites are feathered at the feet. Drop them onto the sheet so the
+      // fade lands in the bed instead of a hard line floating above it.
+      const winDrop = patientKey === "patient_win" ? 46 : (patientKey === "patient_female_win" ? 10 : 0);
+      const basePy = (isAltScale ? 298 : 260) + winDrop;
 
       const breathY = Math.sin(anim.t * (2.6 + riskFrac * 3.5)) * (2.5 + riskFrac * 1.5);
       const shiverX = (state.phase === "active" || state.phase === "resolving")
@@ -1052,41 +1076,51 @@
   function renderLadder() {
     const track = document.getElementById("ladder-track");
     const rows = getRows();
+    const phone = isPhone();
+    const playing = state.phase === "active" || state.phase === "resolving";
     track.innerHTML = "";
     for (const r of rows) {
       const el = document.createElement("div");
       el.className = "ladder-step";
-      if (state.phase === "botched" && r.step === state.step + 1) {
-        el.classList.add("botch-hit");
-      } else if (r.step <= state.step) {
-        el.classList.add("passed");
-      } else if (r.step === state.step + 1 && (state.phase === "active" || state.phase === "resolving")) {
-        el.classList.add("current");
+      const done = r.step <= state.step && state.phase !== "idle";
+      const failed = state.phase === "botched" && r.step === state.step + 1;
+      const isNext = playing && r.step === state.step + 1;
+      const isFirst = !playing && !failed && r.step === 1 && state.phase !== "won";
+      if (failed) el.classList.add("botch-hit");
+      else if (done) el.classList.add("passed");
+      else if (isNext || isFirst) el.classList.add("current");
+
+      if (phone) {
+        const pct = (r.p_step * 100).toFixed(1) + "%";
+        const mult = formatMult(r.mult_paid);
+        if (done && !failed) el.textContent = "✓ S" + r.step + " / " + mult + " / DONE";
+        else if (failed) el.textContent = "STEP " + r.step + " / BOTCHED";
+        else if (isNext) el.textContent = "NEXT · STEP " + r.step + " / " + mult + " / " + pct + " survival";
+        else if (isFirst) el.textContent = "NEXT · S" + r.step + " / " + mult + " / " + pct;
+        else el.textContent = "STEP " + r.step + " / " + mult + " / " + pct;
+      } else {
+        el.innerHTML =
+          '<div class="ls-num">STEP ' + r.step + "</div>" +
+          '<div class="ls-mult">' + formatMult(r.mult_paid) + "</div>" +
+          '<div class="ls-prob">' + (r.p_step * 100).toFixed(1) + "%</div>";
       }
-      el.innerHTML =
-        '<div class="ls-num">STEP ' + r.step + "</div>" +
-        '<div class="ls-mult">' + formatMult(r.mult_paid) + "</div>" +
-        '<div class="ls-prob">' + (r.p_step * 100).toFixed(1) + "%</div>";
       track.appendChild(el);
     }
-    const activeEl = track.querySelector(".current") || track.querySelector(".passed:last-of-type");
-    // Idle / fresh selection: no step passed yet, so start the strip at Step 1.
-    if (!activeEl && window.innerWidth <= 760) track.scrollTo({ left: 0, behavior: "auto" });
-    // Scroll only the ladder strip horizontally (never the page itself).
-    if (activeEl && track.scrollWidth > track.clientWidth) {
-      let left = activeEl.offsetLeft - track.offsetLeft - (track.clientWidth - activeEl.clientWidth) / 2;
-      if (window.innerWidth <= 760) {
-        // Phones: snap the scroll to whole cards so no card is cut at either edge.
-        const first = track.querySelector(".ladder-step");
-        const pitch = activeEl.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
-        const perView = Math.max(1, Math.round((track.clientWidth + 5) / pitch));
-        const idx = Array.prototype.indexOf.call(track.children, activeEl);
-        const startIdx = Math.max(0, idx - Math.floor((perView - 1) / 2));
-        left = startIdx * pitch;
-        if (first) left = startIdx * pitch;
+    const activeEl = track.querySelector(".current") || track.querySelector(".botch-hit") || track.querySelector(".passed:last-of-type");
+    const scrollActive = () => {
+      if (!activeEl) {
+        if (phone) track.scrollTo({ left: 0, behavior: "auto" });
+        return;
       }
-      track.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-    }
+      if (track.scrollWidth <= track.clientWidth) return;
+      // Keep the next/current pill's start visible. Centering a long pill
+      // would clip the "NEXT" label off the left edge.
+      const pad = Math.max(6, (track.clientWidth - activeEl.clientWidth) / 2);
+      const left = activeEl.offsetLeft - track.offsetLeft - pad;
+      track.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+    };
+    scrollActive();
+    if (phone) requestAnimationFrame(scrollActive);
   }
 
   function renderHistory() {
@@ -1114,7 +1148,8 @@
     if (!wrap) return;
     const pills = Array.prototype.slice.call(wrap.querySelectorAll(".hist-pill"));
     pills.forEach((p) => { p.style.display = ""; });
-    if (window.innerWidth > 760) return;
+    if (isPhone()) return;
+    if (window.innerWidth > 768) return;
     const right = wrap.getBoundingClientRect().right;
     let full = false;
     for (const p of pills) {
@@ -1140,6 +1175,8 @@
     const maxSteps = getMaxSteps();
     const nextRow = getRow(state.step + 1);
     const topMult = rows[rows.length - 1].mult_paid;
+    const phone = isPhone();
+    document.body.dataset.phase = state.phase;
 
     document.getElementById("balance-value").textContent = formatPK(state.balance);
     document.getElementById("btn-refill").classList.toggle("hidden", state.balance >= 500 || state.phase === "active");
@@ -1148,13 +1185,16 @@
       const sRows = mathData.surgeries[k].rtp[state.rtp];
       const maxM = sRows[sRows.length - 1].mult_paid;
       const maxSpan = document.querySelector('.sc-max[data-max="' + k + '"]');
-      if (maxSpan) maxSpan.textContent = formatMult(maxM);
+      if (maxSpan) maxSpan.textContent = phone ? formatMultShort(maxM) : formatMult(maxM);
     }
-    document.getElementById("surgery-max-hint").textContent =
-      "Max " + formatMult(topMult) + (getSurgeryMath().cap ? " (capped)" : "");
+    document.getElementById("surgery-max-hint").textContent = phone
+      ? maxSteps + " steps · Max " + formatMultShort(topMult)
+      : "Max " + formatMult(topMult) + (getSurgeryMath().cap ? " (capped)" : "");
 
     document.getElementById("stage-surgery-name").textContent = cfg.shortName;
-    document.getElementById("stage-vol-label").textContent = cfg.volLabel;
+    document.getElementById("stage-vol-label").textContent = phone ? cfg.volShort : cfg.volLabel;
+    const stageMax = document.getElementById("stage-max-label");
+    if (stageMax) stageMax.textContent = "MAX " + formatMultShort(topMult);
     const dot = document.getElementById("stage-vol-dot");
     dot.style.background = cfg.volColor;
     dot.style.boxShadow = "0 0 8px " + cfg.volColor;
@@ -1165,15 +1205,23 @@
     const multWrap = document.getElementById("stage-mult-wrap");
     multWrap.classList.toggle("danger", state.phase === "botched");
 
+    const liveProfit = state.step > 0 && (state.phase === "active" || state.phase === "won")
+      ? Math.floor(state.bet * state.currentMult) - state.bet
+      : 0;
     if (state.phase === "idle") {
       multValEl.textContent = "1.00×";
       multSubEl.textContent = "READY TO OPERATE";
     } else if (state.phase === "active" || state.phase === "resolving") {
-      multValEl.textContent = formatMult(state.currentMult);
-      multSubEl.textContent = "STEP " + state.step + " OF " + maxSteps;
+      if (phone) {
+        multValEl.textContent = formatMult(state.currentMult) + " · +" + formatPK(Math.max(0, liveProfit)) + " PK · STEP " + state.step + "/" + maxSteps;
+        multSubEl.textContent = "";
+      } else {
+        multValEl.textContent = formatMult(state.currentMult);
+        multSubEl.textContent = "STEP " + state.step + " OF " + maxSteps;
+      }
     } else if (state.phase === "won") {
       multValEl.textContent = formatMult(state.currentMult);
-      multSubEl.textContent = "STITCHED UP CLEAN!";
+      multSubEl.textContent = "STEP " + state.step + " · " + formatMult(state.currentMult);
     } else if (state.phase === "botched") {
       multValEl.textContent = "0.00×";
       multSubEl.textContent = "STEP " + (state.step + 1) + " FAILED";
@@ -1195,10 +1243,16 @@
     document.getElementById("bet-input").disabled = locked;
     document.getElementById("btn-half").disabled = locked;
     document.getElementById("btn-double").disabled = locked;
+    const maxBet = Math.max(10, Math.min(100000, state.balance));
     document.querySelectorAll(".btn-preset").forEach((b) => {
       b.disabled = locked;
-      b.classList.toggle("active", Number(b.dataset.bet) === state.bet);
+      const on = b.dataset.bet === "max" ? state.bet === maxBet : Number(b.dataset.bet) === state.bet;
+      b.classList.toggle("active", on);
     });
+    const roundInfo = document.getElementById("round-info-text");
+    if (roundInfo) {
+      roundInfo.textContent = cfg.name + " · Bet: " + formatPK(state.bet) + " PK · Tool: " + getCurrentTool().name;
+    }
 
     const btnStart = document.getElementById("btn-start");
     const btnOperate = document.getElementById("btn-operate");
@@ -1211,23 +1265,48 @@
       btnOperate.disabled = state.phase === "resolving" || !nextRow;
       btnStitch.disabled = state.phase === "resolving" || state.step === 0;
 
-      document.getElementById("btn-operate-sub").textContent = nextRow
-        ? "Cut #" + nextRow.step + " → " + formatMult(nextRow.mult_paid) + " (" + (nextRow.p_step * 100).toFixed(1) + "%)"
-        : "Max step reached — Stitch Up!";
-
       const payout = Math.floor(state.bet * state.currentMult);
-      document.getElementById("btn-stitch-sub").textContent =
-        state.step > 0 ? "Cash out " + formatPK(payout) + " PK (" + formatMult(state.currentMult) + ")" : "Complete 1 cut to stitch up";
+      const profitNow = state.step > 0 ? payout - state.bet : 0;
+      if (phone && nextRow) {
+        btnOperate.querySelector(".act-main").textContent = "OPERATE → " + formatMult(nextRow.mult_paid);
+        document.getElementById("btn-operate-sub").textContent =
+          "Next survival: " + (nextRow.p_step * 100).toFixed(1) + "% · Win: " + formatPK(Math.floor(state.bet * nextRow.mult_paid)) + " PK";
+      } else {
+        btnOperate.querySelector(".act-main").textContent = "OPERATE";
+        document.getElementById("btn-operate-sub").textContent = nextRow
+          ? "Cut #" + nextRow.step + " → " + formatMult(nextRow.mult_paid) + " (" + (nextRow.p_step * 100).toFixed(1) + "%)"
+          : "Max step reached — Stitch Up!";
+      }
+      if (phone) {
+        btnStitch.querySelector(".act-main").textContent = state.step > 0
+          ? "CASH OUT · " + formatPK(payout) + " PK"
+          : "CASH OUT";
+        document.getElementById("btn-stitch-sub").textContent = state.step > 0
+          ? (profitNow >= 0 ? "+" : "") + formatPK(profitNow) + " PK profit"
+          : "Complete 1 cut to cash out";
+      } else {
+        btnStitch.querySelector(".act-main").textContent = "STITCH UP";
+        document.getElementById("btn-stitch-sub").textContent =
+          state.step > 0 ? "Cash out " + formatPK(payout) + " PK (" + formatMult(state.currentMult) + ")" : "Complete 1 cut to stitch up";
+      }
     } else {
       btnStart.classList.remove("hidden");
       btnOperate.classList.add("hidden");
       btnStitch.classList.add("hidden");
       btnStart.disabled = state.bet <= 0 || state.bet > state.balance;
       const firstRow = rows[0];
-      document.getElementById("btn-start-sub").textContent =
-        state.bet > state.balance
-          ? "Insufficient PK balance — click +10k PK"
-          : "Stake " + formatPK(state.bet) + " PK · First cut " + formatMult(firstRow.mult_paid);
+      const again = state.phase === "won" || state.phase === "botched";
+      if (phone) {
+        btnStart.querySelector(".act-main").textContent =
+          (again ? "PLAY AGAIN" : "START OPERATION") + " · " + formatPK(state.bet) + " PK";
+        document.getElementById("btn-start-sub").textContent = "";
+      } else {
+        btnStart.querySelector(".act-main").textContent = "START OPERATION";
+        document.getElementById("btn-start-sub").textContent =
+          state.bet > state.balance
+            ? "Insufficient PK balance — click +10k PK"
+            : "Stake " + formatPK(state.bet) + " PK · First cut " + formatMult(firstRow.mult_paid);
+      }
     }
 
     document.getElementById("stat-step").textContent = state.step + " / " + maxSteps;
@@ -1386,7 +1465,7 @@
     state.history.unshift({ tag: state.surgery.toUpperCase(), won: true, mult: state.currentMult });
     renderHistory();
     updateFairnessUI();
-    showResultBanner(true, payout, reasonLabel + " · Step " + state.step + " · " + formatMult(state.currentMult));
+    showResultBanner(true, payout, "Step " + state.step + " · " + formatMult(state.currentMult));
     updateUI();
   }
 
@@ -1500,7 +1579,8 @@
     });
     document.querySelectorAll(".btn-preset").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.bet = Number(btn.dataset.bet);
+        if (btn.dataset.bet === "max") state.bet = Math.max(10, Math.min(100000, state.balance));
+        else state.bet = Number(btn.dataset.bet);
         betInput.value = String(state.bet);
         playSfx("ui_click", 0.45);
         updateUI();
@@ -1534,6 +1614,14 @@
       playSfx("autostitch_chime", 0.6);
       updateUI();
     });
+
+    const historyBtn = document.getElementById("btn-history");
+    const historyBackdrop = document.getElementById("history-backdrop");
+    const closeHistory = () => document.body.classList.remove("history-open");
+    if (historyBtn) historyBtn.addEventListener("click", () => {
+      document.body.classList.toggle("history-open");
+    });
+    if (historyBackdrop) historyBackdrop.addEventListener("click", closeHistory);
 
     document.getElementById("btn-start").addEventListener("click", startOperation);
     document.getElementById("btn-operate").addEventListener("click", operateStep);
@@ -1603,6 +1691,10 @@
     mathData = await resp.json();
     updateUI();
   }
+
+  window.addEventListener("resize", () => {
+    if (mathData) updateUI();
+  });
 
   boot();
 })();

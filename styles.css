@@ -31,6 +31,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 .hidden { display: none !important; }
+.sc-short, .vol-short, .brand-pulse, .btn-history, .stage-max-sep, .stage-max-label, .round-info, .history-backdrop, .btn-preset-max { display: none; }
 
 /* OVERLAYS */
 .overlay {
@@ -980,483 +981,396 @@ html, body {
   }
   .balance-rate { display: none; }
 }
-@media (max-width: 560px) {
-  .app-shell { padding: 6px 8px 14px; gap: 8px; }
-  .topbar { padding: 7px 10px; gap: 8px; }
-  .brand-logo { height: 22px; }
-  .brand-game { font-size: 14px; }
-  .brand-tag { display: none; }
-  .mult-value { font-size: 22px; }
-  .stage-mult-wrap { padding: 4px 12px; min-width: 130px; top: 8px; }
-  .stage-hud-tl { top: 8px; left: 8px; gap: 4px; }
-  .surgery-pill, .tool-pill { padding: 3px 8px; font-size: 10px; }
-  .result-banner { padding: 8px 16px; bottom: 10px; }
-  .result-payout { font-size: 21px; }
-}
-
 
 .ladder-close { display: none; }
 
-/* ===== CLEAN UNIFIED PHONE LAYOUT (<= 760px) ===== */
-@media (max-width: 760px) {
+/* ===== ZERO-SCROLL PHONE LAYOUT (<= 768px) ===== */
+@media (max-width: 768px) {
   html, body {
-    height: auto;
+    height: 100dvh;
+    max-height: 100dvh;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow: hidden;
     background: var(--bg-0);
   }
-
   .app-shell {
-    min-height: 100dvh;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px));
-    gap: 6px;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
   }
 
-  /* 1. TOP HEADER: crisp single row */
+  /* Slim 44px top bar */
   .topbar {
-    flex: 0 0 auto;
+    flex: 0 0 44px;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
     flex-wrap: nowrap;
-    padding: 6px 9px;
+    padding: 0 8px;
     gap: 6px;
     border-radius: 10px;
+    overflow: hidden;
   }
-  .brand-group { gap: 5px; flex-shrink: 0; }
-  .brand-divider, .brand-game, .brand-tag { display: none; }
-  .brand-logo { height: 20px; }
-  .hud-right { flex-wrap: nowrap; gap: 5px; min-width: 0; margin-left: auto; }
-  .rtp-toggle { padding: 2px; border-radius: 8px; }
-  .rtp-btn { padding: 4px 6px; font-size: 9.5px; letter-spacing: 0.01em; white-space: nowrap; }
-  .balance-pill { padding: 4px 8px; border-radius: 8px; }
+  .brand-group { gap: 6px; min-width: 0; flex: 0 1 auto; }
+  .brand-divider, .brand-tag, .rtp-toggle, #btn-fairness, #btn-refill { display: none !important; }
+  .brand-logo { height: 22px; flex: none; }
+  .brand-pulse {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    animation: pulse 1.3s infinite;
+    flex: none;
+  }
+  .brand-title-wrap { min-width: 0; }
+  .brand-game {
+    display: block;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .hud-right { flex-wrap: nowrap; gap: 5px; margin-left: auto; min-width: 0; }
+  .balance-pill { padding: 3px 7px; border-radius: 8px; gap: 0; }
   .pk-icon { font-size: 9px; padding: 1px 4px; }
-  #balance-value { font-size: 12.5px; }
-  .btn-audio { padding: 5px 7px; font-size: 12px; border-radius: 8px; }
+  #balance-value { font-size: 12px; }
+  .btn-audio {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 8px;
+    flex: none;
+  }
   #audio-label { display: none; }
-  #btn-fairness { padding: 4px 7px; font-size: 9.5px; border-radius: 8px; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
-  #btn-refill { padding: 5px 7px; font-size: 10px; }
+  .btn-history {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    font-size: 15px;
+    flex: none;
+  }
 
-  /* 2. WORKSPACE: vertical flex filling full phone height cleanly */
   .workspace {
     flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
     min-height: 0;
-    align-items: stretch;
-  }
-  .stage-column {
-    display: contents;
-  }
-
-  /* 3. OPERATING THEATRE SCENE: unified 16:9 single scene, full width, zero HUD overlap */
-  .theatre-wrap {
-    order: 1;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: auto;
-    aspect-ratio: auto;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #060a10;
-    flex: 0 0 auto;
-  }
-  .theatre-wrap > canvas#theatre-canvas {
-    order: 2;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1600 / 904;
-    display: block;
-    object-fit: contain;
-  }
-
-  /* Move surgery & tool pills into a sleek status bar ABOVE the canvas so nothing covers Nurse/Patient */
-  .theatre-wrap > .stage-hud-tl {
-    order: 1;
-    position: static;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 5px 8px;
-    background: rgba(9, 15, 24, 0.96);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    pointer-events: auto;
-  }
-  .stage-hud-tl .surgery-pill {
-    padding: 2px 7px;
-    font-size: 10px;
-    white-space: nowrap;
-    flex-shrink: 0;
-    border-radius: 6px;
-  }
-  .stage-hud-tl .tool-pill {
-    padding: 2px 7px;
-    font-size: 9.5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    max-width: 52%;
-    display: block;
-    border-radius: 6px;
-  }
-  .pill-dot { width: 6px; height: 6px; }
-
-  /* Multiplier pill: centered in the dark wall gap between lamp and Surgeon, never touching any character */
-  .theatre-wrap > .stage-mult-wrap {
-    top: 34px;
-    left: 56%;
-    right: auto;
-    transform: translateX(-50%);
-    min-width: 0;
-    padding: 3px 10px;
-    border-radius: 9px;
-    background: rgba(6, 11, 18, 0.84);
-  }
-  .theatre-wrap > .stage-mult-wrap.hidden {
-    display: none;
-  }
-  .mult-value { font-size: 18px; line-height: 1.05; }
-  .mult-sub { font-size: 8.5px; letter-spacing: 0.07em; margin-top: 1px; }
-
-  /* Result banner: centered in the dark wall gap between lamp and Surgeon, NEVER over patient's face or Surgeon's cap */
-  .theatre-wrap > .result-banner {
-    top: 34px;
-    left: 56%;
-    right: auto;
-    bottom: auto;
-    transform: translateX(-50%);
-    padding: 4px 11px;
-    border-radius: 10px;
-    text-align: center;
-    min-width: 136px;
-    max-width: 56%;
-    animation: none;
-  }
-  .theatre-wrap > .result-banner.hidden { display: none; }
-  .result-title { font-size: 10px; letter-spacing: 0.1em; }
-  .result-payout { font-size: 16px; line-height: 1.05; margin: 1px 0; }
-  .result-meta { font-size: 9px; white-space: nowrap; }
-
-  /* 4. SURGICAL STEP LADDER: visible inline right below the scene */
-  .ladder-bar {
-    order: 2;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 6px 8px;
-    border-radius: 10px;
-    flex: 0 0 auto;
+    overflow: hidden;
+    grid-template-columns: none;
   }
-  .ladder-header {
+  .stage-column { display: contents; }
+
+  /* Theatre: ~40% betting, ~46% playing. Full scene, faces uncropped. */
+  .theatre-wrap {
+    order: 1;
+    flex: 0 0 40dvh;
+    height: 40dvh;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: 10px;
+  }
+  body[data-phase="active"] .theatre-wrap,
+  body[data-phase="resolving"] .theatre-wrap {
+    flex-basis: 46dvh;
+    height: 46dvh;
+  }
+  #theatre-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: #04070b;
+  }
+
+  .stage-hud-tl {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    gap: 0;
+  }
+  .tool-pill { display: none !important; }
+  .surgery-pill {
+    padding: 3px 8px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    gap: 4px;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  .stage-max-sep, .stage-max-label { display: inline; }
+  .pill-dot { width: 6px; height: 6px; }
+  body[data-phase="active"] .stage-hud-tl,
+  body[data-phase="resolving"] .stage-hud-tl,
+  .theatre-wrap:has(.result-banner:not(.hidden)) .stage-hud-tl { display: none !important; }
+
+  .stage-mult-wrap {
+    top: 6px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    min-width: 0;
+    max-width: calc(100% - 16px);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .stage-mult-wrap.pop { transform: translateX(-50%) scale(1.04); }
+  body:not([data-phase="active"]):not([data-phase="resolving"]) .stage-mult-wrap { display: none !important; }
+  .mult-value {
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    text-shadow: none;
+  }
+  .mult-sub { display: none; }
+
+  .result-banner {
+    top: 6px;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 12px;
+    border-radius: 12px;
+    min-width: 0;
+    max-width: calc(100% - 16px);
+    animation: none;
+  }
+  .result-title { font-size: 11px; letter-spacing: 0.1em; }
+  .result-payout { font-size: 18px; margin: 0; }
+  .result-meta { font-size: 10px; white-space: nowrap; }
+
+  /* One-row step strip */
+  .ladder-bar {
+    order: 2;
+    flex: 0 0 56px;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    min-height: 56px;
+    max-height: 56px;
+    padding: 6px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .ladder-header { display: none; }
+  .ladder-track {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    align-items: stretch;
+    gap: 6px;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .ladder-track::-webkit-scrollbar { display: none; }
+  .ladder-step {
+    min-width: max-content;
+    height: auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    justify-content: center;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: #d5e4f2;
   }
-  .ladder-title { font-size: 9px; letter-spacing: 0.07em; white-space: nowrap; flex: none; }
-  .ladder-meta { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ladder-track {
-    gap: 5px;
-    padding-bottom: 2px;
+  .ladder-step.passed {
+    background: rgba(34, 245, 155, 0.16);
+    border-color: rgba(34, 245, 155, 0.7);
+    color: var(--green);
   }
-  .step-chip {
-    min-width: 56px;
-    padding: 3px 5px;
-    border-radius: 7px;
+  .ladder-step.current {
+    background: rgba(0, 229, 255, 0.18);
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    transform: none;
   }
-  .step-num { font-size: 8.5px; }
-  .step-mult { font-size: 11.5px; }
-  .step-prob { font-size: 8.5px; }
 
-  /* 5. CONTROL PANEL: spacious, thumb-friendly, zero wasted space */
+  /* Thumb zone pinned to the bottom of the remaining space */
   .control-panel {
     order: 3;
     flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 8px;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 4px 6px 2px;
     border-radius: 12px;
-    background: var(--bg-1);
-    border: 1px solid var(--border);
   }
-  .panel-section {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 0;
-    border: none;
-    background: transparent;
-  }
-  .section-head {
-    display: none;
-  }
-  .section-label { font-size: 10px; letter-spacing: 0.09em; }
+  .panel-stats, .auto-inline { display: none !important; }
+  .panel-section { gap: 4px; }
+  .section-head { display: flex; }
+  .section-label { font-size: 10px; letter-spacing: 0.08em; }
+  .section-hint { font-size: 10px; }
 
-  /* Order inside control panel:
-     1: Surgery 2x2 grid
-     2: Bet & Auto-Stitch panel
-     3: Live Stats strip (Step / Survival / Profit)
-     4: Primary Action Buttons (big thumb-zone CTA) */
-  .control-panel > .panel-section:nth-of-type(1) { order: 1; }
-  .control-panel > .panel-section:nth-of-type(2) { order: 2; }
-  .control-panel > .stats-row { order: 3; }
-  .control-panel > .action-stack { order: 4; }
+  body[data-phase="active"] .panel-section,
+  body[data-phase="resolving"] .panel-section { display: none !important; }
 
-  /* Surgery 2x2 selector */
-  .surgery-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .surgery-card {
-    padding: 8px 9px;
-    border-radius: 9px;
-    gap: 3px;
-  }
-  .sc-name { font-size: 12px; line-height: 1.15; }
-  .sc-badge { font-size: 8.5px; padding: 1.5px 5px; }
-  .sc-meta { font-size: 10.5px; }
-
-  /* Bet Panel: clean 2-row layout + auto-stitch row */
-  .input-row {
-    display: grid;
-    grid-template-columns: 1fr 48px 48px;
-    gap: 6px;
-    align-items: stretch;
-  }
-  .input-box {
-    height: 36px;
-    padding: 0 10px;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .input-box .input-prefix { font-size: 11px; flex: none; }
-  #bet-input {
-    width: 100%;
-    min-width: 0;
-    font-size: 16px;
-    font-weight: 800;
-  }
-  .btn-mini {
-    height: 36px;
-    padding: 0;
-    font-size: 13px;
-    font-weight: 800;
-    border-radius: 9px;
-  }
-
-  .preset-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  .btn-preset {
-    height: 30px;
-    padding: 0 4px;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 8px;
-  }
-
-  /* Auto-stitch row */
-  .auto-inline {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 5px 9px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border);
-  }
-  .auto-inline::before {
-    content: "AUTO-STITCH TARGET";
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin-right: auto;
-  }
-  .switch-inline {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+  .round-info { display: none; }
+  body[data-phase="active"] .round-info,
+  body[data-phase="resolving"] .round-info {
+    display: block;
     font-size: 11px;
     font-weight: 800;
-    color: var(--cyan);
-    cursor: pointer;
-    flex: none;
-  }
-  .switch-inline input { width: 16px; height: 16px; accent-color: var(--cyan); }
-  .input-box.auto-box {
-    width: 92px;
-    height: 32px;
-    padding: 0 8px;
-    flex: none;
-  }
-  #autostitch-input {
-    width: 100%;
-    min-width: 0;
-    font-size: 13.5px;
-    font-weight: 800;
-    text-align: right;
-  }
-
-  /* Live Stats Strip */
-  .stats-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .stat-card {
-    padding: 4px 6px;
-    border-radius: 8px;
+    letter-spacing: 0.01em;
+    color: var(--muted);
     text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 2px;
   }
-  .stat-label { font-size: 8.5px; letter-spacing: 0.06em; }
-  .stat-value { font-size: 13px; margin-top: 1px; }
 
-  /* Primary Action Buttons: big, unmistakable, easy to tap */
-  .action-stack {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .action-stack:has(#btn-operate:not(.hidden)):has(#btn-stitch:not(.hidden)) {
-    grid-template-columns: 1fr 1fr;
-  }
-  .btn-action {
-    min-height: 54px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-  }
-  .btn-action-main { font-size: 15px; letter-spacing: 0.05em; }
-  .btn-action-sub { font-size: 10.5px; opacity: 0.92; }
-
-  /* 6. RECENT OPS HISTORY BAR: visible cleanly at the bottom */
-  .history-bar {
-    order: 4;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    flex: 0 0 auto;
-    overflow-x: auto;
-  }
-  .history-label { font-size: 9.5px; white-space: nowrap; flex: none; }
-  .history-pills { gap: 5px; flex-wrap: nowrap; }
-  .history-empty { font-size: 11px; }
-}
-
-@media (max-width: 375px) {
-  .app-shell { padding: 5px 6px 8px; gap: 5px; }
-  .rtp-btn { padding: 3px 5px; font-size: 9.5px; }
-  #balance-value { font-size: 11.5px; }
-  .sc-name { font-size: 11px; }
-  .sc-meta { font-size: 9.5px; }
-  .surgery-card { padding: 6px 7px; }
-  .btn-action { min-height: 50px; padding: 8px 10px; }
-  .btn-action-main { font-size: 13.5px; }
-  .btn-action-sub { font-size: 9.5px; }
-}
-
-/* ===== fix_0035: full tool name, whole ladder cards, Recent Ops, 360 fit ===== */
-@media (max-width: 760px) {
-  .app-shell {
-    padding: 4px 8px calc(2px + env(safe-area-inset-bottom, 0px));
+  .surgery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
-  .workspace { gap: 4px; }
-
-  /* Status bar: two rows so the full tool name is always shown */
-  .theatre-wrap > .stage-hud-tl {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
+  .surgery-card {
+    text-align: center;
+    padding: 5px 2px 4px;
+    border-radius: 9px;
+  }
+  .sc-name, .sc-steps, .vol-long { display: none; }
+  .sc-short {
+    display: block;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .sc-top {
+    flex-direction: column;
     align-items: center;
-    row-gap: 2px;
-    column-gap: 6px;
-    padding: 4px 8px;
+    gap: 1px;
+    margin-bottom: 1px;
   }
-  .stage-hud-tl .surgery-pill { grid-column: 1; grid-row: 1; justify-self: start; }
-  .stage-hud-tl .tool-pill { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
-  .stage-hud-tl .tool-pill {
-    max-width: 100%;
-    flex: 0 1 auto;
-    overflow: visible;
-    text-overflow: clip;
+  .sc-vol {
+    background: transparent;
+    padding: 0;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+  .vol-short { display: inline; }
+  .sc-vol::before { content: "● "; }
+  .sc-meta { justify-content: center; }
+  .sc-max { font-size: 10.5px; color: #fff; }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px 40px;
+    gap: 4px;
+  }
+  .input-box { height: 36px; border-radius: 9px; padding: 0 8px; }
+  .input-prefix { font-size: 11px; }
+  #bet-input { font-size: 16px; padding: 6px 6px; }
+  .btn-mini { min-height: 36px; height: 36px; padding: 0; border-radius: 9px; font-size: 14px; }
+
+  .preset-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .btn-preset-max { display: block; }
+  .btn-preset {
+    height: 28px;
+    padding: 0 2px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
+  .action-stack { gap: 5px; }
+  .btn-action { border-radius: 12px; padding: 6px 8px; gap: 1px; }
+  #btn-start {
+    height: 54px;
+    min-height: 54px;
+    max-height: 54px;
+  }
+  #btn-start .act-main { font-size: 14px; letter-spacing: 0.04em; white-space: nowrap; }
+  #btn-start .act-sub { display: none; }
+  #btn-operate {
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+    background: linear-gradient(135deg, #1ef0a8 0%, #00c8ff 100%);
+    color: #031018;
+    box-shadow: 0 8px 22px rgba(0, 210, 255, 0.28);
+  }
+  #btn-stitch {
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
+    background: linear-gradient(135deg, #ffe08a 0%, #f0a000 100%);
+    color: #2a1c00;
+    box-shadow: 0 8px 22px rgba(240, 160, 0, 0.28);
+  }
+  #btn-operate .act-main, #btn-stitch .act-main {
+    font-size: 15px;
+    letter-spacing: 0.04em;
     white-space: nowrap;
-    margin-left: auto;
+  }
+  #btn-operate .act-sub, #btn-stitch .act-sub {
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    opacity: 0.92;
   }
 
-  /* Ladder: exactly four whole cards across the strip */
-  .ladder-bar { padding: 5px 8px; gap: 3px; }
-  .ladder-track .ladder-step {
-    flex: 0 0 calc((100% - 15px) / 4);
-    min-width: 0;
-    width: calc((100% - 15px) / 4);
+  /* Recent Ops lives in a slide-up sheet */
+  .history-backdrop { display: none; }
+  body.history-open .history-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 80;
   }
-
-  .control-panel { padding: 6px; gap: 5px; }
-  .surgery-card { padding: 6px 8px; }
-  .btn-action { min-height: 50px; padding: 8px 10px; }
-  .history-bar { padding: 5px 8px; }
-  .hist-pill { font-size: 10.5px; padding: 3px 7px; }
-}
-
-@media (max-width: 375px) {
-  .app-shell { padding: 4px 6px 2px; gap: 4px; }
-  .btn-action { min-height: 48px; padding: 7px 10px; }
-}
-
-@media (max-width: 760px) {
-  /* Overlays are placed relative to the scene, below the two-row status bar */
-  .theatre-wrap > .stage-mult-wrap,
-  .theatre-wrap > .result-banner { top: calc(31% + 12px); }
-}
-@media (max-width: 760px) {
-  /* Recent Ops: wrap onto extra rows instead of cutting entries at the edge */
-  .history-bar { flex-wrap: wrap; row-gap: 4px; overflow-x: visible; }
-  .history-pills { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
-}
-
-/* ===== fix_0049: botched banner clear of patient, Recent Ops one row, full ladder text ===== */
-@media (max-width: 760px) {
-  /* Result banner sits at the top of the scene, under the status bar and above the patient's head */
-  .theatre-wrap > .result-banner {
-    top: calc(var(--hud-h, 47px) + 3px);
-    padding: 3px 10px;
+  .history-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0;
+    padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+    max-height: 52dvh;
+    overflow: auto;
+    transform: translateY(110%);
+    pointer-events: none;
+    transition: transform 0.22s ease;
   }
-  .theatre-wrap > .result-banner .result-payout { font-size: 15px; }
-
-  /* Recent Ops: one row only; entries that do not fully fit are hidden (never clipped) */
-  .history-bar { flex-wrap: nowrap; overflow: hidden; }
-  .history-pills { flex-wrap: nowrap; overflow: hidden; min-width: 0; flex: 1 1 auto; }
-  .history-pills .hist-pill { flex: none; }
-
-  /* Ladder header: show the full "Next step ... survival" text */
-  .ladder-title { font-size: 8.5px; letter-spacing: 0.04em; }
-  .ladder-meta { overflow: visible; text-overflow: clip; flex: none; }
-}
-@media (max-width: 375px) {
-  .ladder-title { font-size: 8px; letter-spacing: 0.02em; }
-  .ladder-meta { font-size: 9px; }
-}
-@media (max-width: 375px) {
-  /* Keep the page exactly one screen tall once Recent Ops has entries */
-  .app-shell { padding-bottom: 0; }
+  body.history-open .history-bar {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .history-label { font-size: 11px; }
+  .history-pills { flex-wrap: wrap; gap: 6px; }
+  .history-pills .hist-pill { display: inline-flex !important; }
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Pain.bet Arcade — OPERATION</title>
   <link rel="icon" type="image/png" href="assets/img/painbet_logo.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261219c" />
 </head>
 <body>
   <!-- OPENING SPLASH GATE (ensures reliable browser audio autoplay on desktop & mobile) -->
@@ -52,6 +52,7 @@
     <header class="topbar">
       <div class="brand-group">
         <img src="assets/img/painbet_logo.png" alt="Pain.bet" class="brand-logo" />
+        <span class="brand-pulse" aria-hidden="true"></span>
         <div class="brand-divider"></div>
         <div class="brand-title-wrap">
           <span class="brand-game">OPERATION</span>
@@ -81,6 +82,8 @@
           <span id="audio-label">AUDIO OFF</span>
         </button>
 
+        <button id="btn-history" class="btn btn-history" title="Recent operations" aria-label="Recent operations">⏱</button>
+
         <!-- PROVABLY FAIR BUTTON -->
         <button id="btn-fairness" class="btn btn-chip" title="Provably Fair Verifier">⚖️ FAIR</button>
       </div>
@@ -100,6 +103,8 @@
               <span id="stage-surgery-name">CYST REMOVAL</span>
               <span class="pill-sep">·</span>
               <span id="stage-vol-label">LOW RISK</span>
+              <span class="pill-sep stage-max-sep">·</span>
+              <span id="stage-max-label" class="stage-max-label">MAX 29.7×</span>
             </div>
             <div class="tool-pill" id="stage-tool-pill">
               <span class="tool-label">TOOL:</span>
@@ -152,30 +157,34 @@
             <button class="surgery-card active" data-surgery="cyst">
               <div class="sc-top">
                 <span class="sc-name">Cyst Removal</span>
-                <span class="sc-vol vol-low">LOW</span>
+                <span class="sc-short">Cyst</span>
+                <span class="sc-vol vol-low"><span class="vol-long">LOW</span><span class="vol-short">LOW</span></span>
               </div>
-              <div class="sc-meta"><span>29 steps</span><span class="sc-max" data-max="cyst">29.70×</span></div>
+              <div class="sc-meta"><span class="sc-steps">29 steps</span><span class="sc-max" data-max="cyst">29.70×</span></div>
             </button>
             <button class="surgery-card" data-surgery="breast">
               <div class="sc-top">
                 <span class="sc-name">Breast Enlargement</span>
-                <span class="sc-vol vol-med">MED</span>
+                <span class="sc-short">Breast</span>
+                <span class="sc-vol vol-med"><span class="vol-long">MED</span><span class="vol-short">MED</span></span>
               </div>
-              <div class="sc-meta"><span>17 steps</span><span class="sc-max" data-max="breast">1,128×</span></div>
+              <div class="sc-meta"><span class="sc-steps">17 steps</span><span class="sc-max" data-max="breast">1,128×</span></div>
             </button>
             <button class="surgery-card" data-surgery="penis">
               <div class="sc-top">
                 <span class="sc-name">Penis Enlargement</span>
-                <span class="sc-vol vol-high">HIGH</span>
+                <span class="sc-short">Penis</span>
+                <span class="sc-vol vol-high"><span class="vol-long">HIGH</span><span class="vol-short">HIGH</span></span>
               </div>
-              <div class="sc-meta"><span>15 steps</span><span class="sc-max" data-max="penis">15,348×</span></div>
+              <div class="sc-meta"><span class="sc-steps">15 steps</span><span class="sc-max" data-max="penis">15,348×</span></div>
             </button>
             <button class="surgery-card" data-surgery="brain">
               <div class="sc-top">
                 <span class="sc-name">Brain Surgery</span>
-                <span class="sc-vol vol-ext">EXTREME</span>
+                <span class="sc-short">Brain</span>
+                <span class="sc-vol vol-ext"><span class="vol-long">EXTREME</span><span class="vol-short">MAX</span></span>
               </div>
-              <div class="sc-meta"><span>12 steps</span><span class="sc-max" data-max="brain">100,000×</span></div>
+              <div class="sc-meta"><span class="sc-steps">12 steps</span><span class="sc-max" data-max="brain">100,000×</span></div>
             </button>
           </div>
         </div>
@@ -198,6 +207,7 @@
             <button class="btn btn-preset active" data-bet="500">500</button>
             <button class="btn btn-preset" data-bet="1000">1,000</button>
             <button class="btn btn-preset" data-bet="2500">2,500</button>
+            <button class="btn btn-preset btn-preset-max" data-bet="max">MAX</button>
           </div>
           <!-- AUTO-STITCH TARGET (moved into the bet panel) -->
           <div class="auto-inline panel-section-auto">
@@ -212,6 +222,10 @@
           </div>
         </div>
 
+
+        <div class="round-info" id="round-info">
+          <span id="round-info-text">Cyst Removal · Bet: 500 PK · Tool: Surgical Marker &amp; Swab</span>
+        </div>
 
         <!-- PRIMARY ACTION BUTTONS -->
         <div class="action-stack">
@@ -249,6 +263,8 @@
       </aside>
     </main>
   </div>
+
+  <div id="history-backdrop" class="history-backdrop"></div>
 
   <!-- PROVABLY FAIR MODAL -->
   <div id="fairness-modal" class="overlay modal-overlay hidden">
@@ -297,6 +313,6 @@
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <script src="game.js?v=20261219c"></script>
 </body>
 </html>
