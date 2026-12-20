@@ -165,6 +165,7 @@
     rtp: "99",
     balance: 10000,
     bet: 500,
+    activeRoundBet: 0,
     step: 0,
     currentMult: 1.0,
     autoStitchEnabled: false,
@@ -337,12 +338,24 @@
     updateFairnessUI();
   }
 
+  function isRoundActive() {
+    return state.phase === "active" || state.phase === "resolving";
+  }
+
   function updateFairnessUI() {
     const hashEl = document.getElementById("pf-server-hash");
     const clientEl = document.getElementById("pf-client-seed");
     const nonceEl = document.getElementById("pf-nonce");
+    const saveClientBtn = document.getElementById("btn-pf-save-client");
+    const rotateBtn = document.getElementById("btn-pf-rotate");
+    const active = isRoundActive();
     if (hashEl) hashEl.value = state.serverSeedHash;
-    if (clientEl && document.activeElement !== clientEl) clientEl.value = state.clientSeed;
+    if (clientEl) {
+      clientEl.disabled = active;
+      if (document.activeElement !== clientEl) clientEl.value = state.clientSeed;
+    }
+    if (saveClientBtn) saveClientBtn.disabled = active;
+    if (rotateBtn) rotateBtn.disabled = active;
     if (nonceEl) nonceEl.value = String(state.nonce);
     const auditEl = document.getElementById("pf-last-round");
     if (auditEl && state.lastRoundAudit) {
@@ -1349,6 +1362,7 @@
     if (bet < 10 || bet > state.balance) return;
 
     state.bet = bet;
+    state.activeRoundBet = bet;
     state.balance -= bet;
     state.step = 0;
     state.currentMult = 1.0;
@@ -1388,6 +1402,7 @@
 
     if (nextStep === state.activeBotchStep) {
       state.phase = "botched";
+      state.activeRoundBet = 0;
       anim.shakeAmp = 26;
       anim.flashColor = "#ff2d46";
       anim.flashAlpha = 0.42;
@@ -1440,9 +1455,12 @@
 
   function stitchUp(reasonLabel = "STITCHED UP") {
     if (state.phase !== "active" || state.step <= 0) return;
-    const payout = Math.floor(state.bet * state.currentMult);
+    const roundBet = state.activeRoundBet > 0 ? state.activeRoundBet : state.bet;
+    state.bet = roundBet;
+    const payout = Math.floor(roundBet * state.currentMult);
     state.balance += payout;
     state.phase = "won";
+    state.activeRoundBet = 0;
 
     const cfg = SURGERY_CONFIG[state.surgery];
     anim.flashColor = "#00e5ff";
@@ -1576,11 +1594,16 @@
 
     const betInput = document.getElementById("bet-input");
     betInput.addEventListener("input", () => {
+      if (isRoundActive()) {
+        betInput.value = String(state.activeRoundBet || state.bet);
+        return;
+      }
       state.bet = Math.max(10, Math.floor(Number(betInput.value) || 0));
       updateUI();
     });
     document.querySelectorAll(".btn-preset").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (isRoundActive()) return;
         if (btn.dataset.bet === "max") state.bet = Math.max(10, Math.min(100000, state.balance));
         else state.bet = Number(btn.dataset.bet);
         betInput.value = String(state.bet);
@@ -1589,12 +1612,14 @@
       });
     });
     document.getElementById("btn-half").addEventListener("click", () => {
+      if (isRoundActive()) return;
       state.bet = Math.max(10, Math.floor(state.bet / 2));
       betInput.value = String(state.bet);
       playSfx("ui_click", 0.45);
       updateUI();
     });
     document.getElementById("btn-double").addEventListener("click", () => {
+      if (isRoundActive()) return;
       state.bet = Math.min(Math.max(10, state.balance), state.bet * 2);
       betInput.value = String(state.bet);
       playSfx("ui_click", 0.45);
@@ -1655,15 +1680,31 @@
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.classList.add("hidden");
     });
-    document.getElementById("btn-pf-save-client").addEventListener("click", () => {
+    document.getElementById("btn-pf-save-client").addEventListener("click", async () => {
+      if (isRoundActive()) {
+        updateFairnessUI();
+        return;
+      }
       const val = document.getElementById("pf-client-seed").value.trim();
       if (val) {
+        const oldSeed = state.serverSeed;
+        const oldHash = state.serverSeedHash;
+        state.serverSeed = randomHex(32);
+        state.serverSeedHash = await sha256Hex(state.serverSeed);
         state.clientSeed = val;
         state.nonce = 0;
+        const box = document.getElementById("pf-revealed-box");
+        box.classList.remove("hidden");
+        document.getElementById("pf-last-seed").textContent = oldSeed;
+        document.getElementById("pf-last-verify").textContent = "SHA-256 matches committed hash: " + oldHash;
         updateFairnessUI();
       }
     });
     document.getElementById("btn-pf-rotate").addEventListener("click", async () => {
+      if (isRoundActive()) {
+        updateFairnessUI();
+        return;
+      }
       const oldSeed = state.serverSeed;
       const oldHash = state.serverSeedHash;
       state.serverSeed = randomHex(32);
