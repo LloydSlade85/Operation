@@ -1103,20 +1103,15 @@
       else if (done) el.classList.add("passed");
       else if (isNext || isFirst) el.classList.add("current");
 
-      if (phone) {
-        const pct = (r.p_step * 100).toFixed(1) + "%";
-        const mult = formatMult(r.mult_paid);
-        if (done && !failed) el.textContent = "✓ S" + r.step + " / " + mult + " / DONE";
-        else if (failed) el.textContent = "STEP " + r.step + " / BOTCHED";
-        else if (isNext) el.textContent = "NEXT · STEP " + r.step + " / " + mult + " / " + pct + " survival";
-        else if (isFirst) el.textContent = "NEXT · S" + r.step + " / " + mult + " / " + pct;
-        else el.textContent = "STEP " + r.step + " / " + mult + " / " + pct;
-      } else {
-        el.innerHTML =
-          '<div class="ls-num">STEP ' + r.step + "</div>" +
-          '<div class="ls-mult">' + formatMult(r.mult_paid) + "</div>" +
-          '<div class="ls-prob">' + (r.p_step * 100).toFixed(1) + "%</div>";
-      }
+      const numLabel = done && !failed
+        ? "✓ S" + r.step
+        : failed
+          ? "S" + r.step + " ✕"
+          : (phone && (isNext || isFirst) ? "NEXT · S" + r.step : "STEP " + r.step);
+      el.innerHTML =
+        '<div class="ls-num">' + numLabel + "</div>" +
+        '<div class="ls-mult">' + formatMult(r.mult_paid) + "</div>" +
+        '<div class="ls-prob">' + (failed ? "BOTCH" : (r.p_step * 100).toFixed(1) + "%") + "</div>";
       track.appendChild(el);
     }
     const activeEl = track.querySelector(".current") || track.querySelector(".botch-hit") || track.querySelector(".passed:last-of-type");
